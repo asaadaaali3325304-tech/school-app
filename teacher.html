@@ -217,6 +217,8 @@ html body #dlg button.gcs{width:32px;height:32px;min-width:32px;padding:0;border
 .adr .dcs{white-space:nowrap}
 .adr table.main td.nt{font-size:11px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
 @media print{.adr .dcs{font-size:11px}.adr .dcx{padding:0}.adr table.main td.decg{padding-inline:0}.adr table.main td.nt{font-size:8px;line-height:1.05}.adr.lst table.main td.nt{font-size:10px;line-height:1.15}}
+.adr.cmp .cmpt{background:#fff!important;color:#000!important;text-decoration:none!important;text-align:center;font-weight:700;font-size:17px;margin:2px 0 6px}.adr.cmp table.main{border:3px solid #000}.adr.cmp th{background:#fff!important;color:#000!important;border:1.5px solid #000;font-weight:400}.adr.cmp td{border:1px solid #000}.adr.cmp td[rowspan]{border-width:1.5px}.adr.cmp td{height:26px}.adr.cmp td.sm{font-size:10px;line-height:1.15}.adr.cmp td.lo{color:#c62828}
+@media print{.adr.cmp th,.adr.cmp td{height:7.2mm}.adr.cmp th{height:10mm}}
 .adr .lf{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:12px}
 @media print{#pv .adr.lst{min-width:0}.adr.lst{margin:0}.adr.lst th,.adr.lst td{height:6.5mm}.adr.lst th{height:10mm;font-size:10px}.adr.lst th.v{height:32mm}.adr.lst td.sm{font-size:9px}.adr.lst tr{break-inside:avoid}}
 .cls{background:var(--card);border:1px solid var(--bd);border-top:6px solid var(--ac);border-radius:14px;padding:14px}.cls>b{font-size:19px;display:block;margin-bottom:10px}
@@ -3355,12 +3357,12 @@ const periodTitle=k=>k==5?'امتحانات نصف السنة':k==10?'امتحا
 
 /* ---- الصفحة ---- */
 /* قسمان مستقلان: لكل قسم سجلاته */
-const DIVS={low:{name:'الصفوف الأولية',hint:'الأول والثاني والثالث والرابع',grades:[0,1,2,3],tabs:['uni','low','pass','sup','fail']},
+const DIVS={low:{name:'الصفوف الأولية',hint:'الأول والثاني والثالث والرابع',grades:[0,1,2,3],tabs:['uni','low','pass','sup','cmp','fail']},
  /* ad.ug = الصف المختار (الخامس أو السادس): كل سجلات القسم تقتصر عليه */
  up:{get name(){return ad.ug===null?'الصف الخامس والسادس':db.grades[ad.ug]},get hint(){return ad.ug===null?'الخامس والسادس الابتدائي':gName(ad.ug)+' الابتدائي'},
-  get grades(){return ad.ug===null?[4,5]:[ad.ug]},get tabs(){return['entry','uni','g5','g6','subj','sai','pass','sup','fail','top','rate','cert','dec'].filter(t=>ATABS[t][1].some(i=>this.grades.includes(i)))}}};
+  get grades(){return ad.ug===null?[4,5]:[ad.ug]},get tabs(){return['entry','uni','g5','g6','subj','sai','pass','sup','cmp','fail','top','rate','cert','dec'].filter(t=>ATABS[t][1].some(i=>this.grades.includes(i)))}}};
 const ATABS={entry:['إدخال الدرجات',[4,5]],uni:['سجل الموحدة',[0,1,2,3,4,5]],low:['سجل درجات الصفوف الأولية',[0,1,2,3]],g5:['سجل درجات الصف الخامس',[4]],g6:['سجل درجات الصف السادس',[5]],subj:['سجل درجات المادة',[4,5]],
- pass:['سجل الناجحين',[0,1,2,3,4,5]],sup:['سجل المكملين (الإكمال)',[0,1,2,3,4,5]],fail:['سجل الراسبين',[0,1,2,3,4,5]],
+ pass:['سجل أسماء الناجحين',[0,1,2,3,4,5]],sup:['سجل أسماء المكملين',[0,1,2,3,4,5]],cmp:['سجل المكملين',[0,1,2,3,4,5]],fail:['سجل أسماء الراسبين',[0,1,2,3,4,5]],
   top:['استخراج الأوائل',[4,5]],rate:['سجل النسب',[4,5]],cert:['الشهادات والنتائج',[4,5]],sai:['سجل السعي السنوي',[4,5]],dec:['سجل القرارات',[4,5]]};
 const ad={div:null,ug:null,tab:'uni',k:{uni:5,low:10},who:''};
 const gName=gi=>db.grades[gi].replace(/^الصف\s*/,'');
@@ -3370,7 +3372,7 @@ function admDiv(d){ad.div=d;ad.ug=null;lp.g=null;lp.ex=null;if(d){ad.tab='uni';a
 function admGrade(gi,t){ad.ug=gi;Object.assign(ad,{tab:t||null,who:''});st.g=gi;st.sec='';
  Object.assign(rg,{g:gi,sec:'',j:'',k:null,view:'1'});Object.assign(ge,{g:gi,sec:'',j:null,k:0});Object.assign(up,{g:gi,sec:'',ex:null,k:'y',j:''});lp.who='';go();scrollTo(0,0)}
 /* صفحة الصف: شريط السجلات فقط، ولا يُفتح أي سجل حتى يختار المستخدم */
-const REC_IC={entry:'✏️',uni:'📋',low:'📒',g5:'📘',g6:'📗',subj:'📚',sai:'📈',pass:'✅',sup:'🔁',fail:'❌',dec:'⚖️',top:'🏆',rate:'📊',cert:'🎓'};
+const REC_IC={entry:'✏️',uni:'📋',low:'📒',g5:'📘',g6:'📗',subj:'📚',sai:'📈',pass:'✅',sup:'🔁',cmp:'📝',fail:'❌',dec:'⚖️',top:'🏆',rate:'📊',cert:'🎓'};
 const recStrip=(a,fn,cur,groups)=>{const N=Object.fromEntries(a),one=t=>`<button type="button" class="ri ${t===cur?'b':''}" onclick="${fn}('${t}')"><span class="ic">${REC_IC[t]||'📄'}</span><span class="tx">${E(N[t])}</span><span class="ar">‹</span></button>`;
  const gs=(groups||[['',a.map(x=>x[0])]]).map(([h,k])=>[h,k.filter(t=>N[t])]).filter(x=>x[1].length);
  return `<div class="rstrip np">${gs.map(([h,k])=>(h?`<h4>${h}</h4>`:'')+k.map(one).join('')).join('')}</div><p class="note np">اختر السجل الذي تريد فتحه</p>`};
@@ -3381,14 +3383,14 @@ function admGradeHome(){window.RSEDIT=false;const D_=DIVS.up,T=CPG.flatMap(x=>x[
  <p class="note np">عدد التلاميذ: ${l.length} — عدد الشعب: ${secs(ad.ug).length}</p>${recStrip(T.map(t=>[t,ATABS[t][0]]),'admTab',null,CPG)}`}
 function lpStrip(t){window.RSEDIT=false;lp.ex=lp.ex||'mid';lp.tab=t;go();recTop()}
 function admUpGrades(){return `<h2>سجلات الإدارة — الصف الخامس والسادس</h2><div class="bar"><button onclick="admDiv(null)">→ رجوع إلى اختيار القسم</button></div><p class="note">اختر الصف لتظهر سجلاته</p>
- <div class="hub">${[4,5].map(gi=>{const l=db.students.filter(s=>s.g==gi);return `<button onclick="admGrade(${gi})"><b>${E(db.grades[gi])}</b><span>عدد التلاميذ: ${l.length} — عدد الشعب: ${secs(gi).length}</span><small>${['entry','uni',gi==4?'g5':'g6','subj','sai','pass','sup','fail','top','rate','cert','dec'].map(t=>ATABS[t][0]).join('، ')}</small></button>`}).join('')}</div>`}
+ <div class="hub">${[4,5].map(gi=>{const l=db.students.filter(s=>s.g==gi);return `<button onclick="admGrade(${gi})"><b>${E(db.grades[gi])}</b><span>عدد التلاميذ: ${l.length} — عدد الشعب: ${secs(gi).length}</span><small>${['entry','uni',gi==4?'g5':'g6','subj','sai','pass','sup','cmp','fail','top','rate','cert','dec'].map(t=>ATABS[t][0]).join('، ')}</small></button>`}).join('')}</div>`}
 function admTab(t){window.RSEDIT=false;ad.tab=t;ad.who='';const a=tabGrades();if(!a.includes(st.g)){st.g=a[0];st.sec=''}go();recTop()}
 function recTop(){requestAnimationFrame(()=>{const p=document.querySelector('#main .cpm');if(!p)return;const bar=document.querySelector('#main .thbar'),h=bar&&/sticky|fixed/.test(getComputedStyle(bar).position)?bar.offsetHeight:0;window.scrollBy(0,p.getBoundingClientRect().top-h-6)})}
 function admHub(){return `<h2>سجلات الإدارة</h2><div class="hub">${Object.entries(DIVS).map(([k,d])=>{const n=db.students.filter(s=>d.grades.includes(s.g)).length;
  return `<button onclick="admDiv('${k}')"><b>${d.name}</b><span>${d.hint} — ${n} تلميذ</span><small>${k=='low'?'اختر الصف والشعبة ثم الامتحان: '+LTABS.map(t=>t[1]).join('، '):'اختر الصف الخامس أو السادس، ولكل صف سجلاته الخاصة'}</small></button>`}).join('')}</div>`}
 const card5=()=>ad.tab=='g5'||ad.tab=='g6';
 /* الإعدادات: قائمة منسدلة تجمع سجلات الصف في مجموعات */
-const CPG=[['📝 الدرجات والسجلات',['entry','uni','g5','g6','subj','sai']],['✅ النتائج',['pass','sup','fail','dec']],['📊 الأوائل والنسب والشهادات',['top','rate','cert']]];
+const CPG=[['📝 الدرجات والسجلات',['entry','uni','g5','g6','subj','sai']],['✅ النتائج',['pass','sup','cmp','fail','dec']],['📊 الأوائل والنسب والشهادات',['top','rate','cert']]];
 const regList=(a,cur,fn,N)=>`<ol class="regs">${a.map((t,i)=>`<li><button type="button" aria-current="${t==cur?'page':'false'}" class="${t==cur?'b':''}" onclick="${fn}('${t}')"><span>${AR(i+1)}</span>${N(t)}</button></li>`).join('')}</ol>`;
 function admPanel(D_){const T=D_.tabs,d=+db.dec||0;
  return `<details class="np cpm"><summary><span>☰ السجلات</span><b>${ATABS[ad.tab][0]}</b>${d?`<em>درجة القرار ${AR(d)}</em>`:''}<i aria-hidden="true">▾</i></summary>
@@ -3403,6 +3405,7 @@ V.adm=()=>{
  if(ad.tab===null)return admGradeHome();
  const D_=DIVS[ad.div],G_=tabGrades();if(!G_.includes(st.g)){st.g=G_[0];st.sec=''}
  const tabs=`<h2 class="np">سجلات الإدارة — ${D_.name}</h2><div class="bar np"><button class="b" onclick="admHome()">→ حقول السجلات</button><button onclick="admDiv('up')">→ رجوع إلى اختيار الصف</button></div>${admPanel(D_)}`;
+ if(ad.tab=='cmp')return tabs+cmpPage();
  if(isList())return tabs+rgPage();
   if(ad.tab=='entry')return tabs+gePage();
   if(ad.tab=='sai')return tabs+saiPage();
@@ -3514,6 +3517,8 @@ function admCardFile(f){const l=list();out(f,`سجل درجات ${db.grades[st.g
 const LISTS={pass:['ناجح','سجل الناجحين','لا يوجد ناجحون'],sup:['مكمل','سجل المكملين (الإكمال)','لا يوجد مكملون'],fail:['راسب','سجل الراسبين','لا يوجد راسبون']};
 const rg={g:'',sec:'',j:'',k:null,grp:{pass:'cls',sup:'cls',fail:'cls'},view:'1'};
 const isList=()=>!!LISTS[ad.tab];
+/* في الخامس والسادس تُسمّى السجلات الثلاثة «سجل أسماء ...» وتبقى أسماؤها في الصفوف الأولية */
+[['pass','سجل أسماء الناجحين'],['sup','سجل أسماء المكملين'],['fail','سجل أسماء الراسبين']].forEach(([t,n])=>{const o=LISTS[t][1];Object.defineProperty(LISTS[t],1,{get:()=>(ad.div=='up'||t=='sup')?n:o})});
 const rgK=()=>rg.k!==null?rg.k:[11,5].find(k=>divSt().some(s=>resP(s,k).s))??11;
 const divSt=()=>db.students.filter(s=>DIVS[ad.div].grades.includes(s.g));
 const rgBase=()=>divSt().filter(s=>(rg.g===''||s.g==rg.g)&&(!rg.sec||s.sec==rg.sec)).sort((a,b)=>a.g-b.g||String(a.sec).localeCompare(String(b.sec),'ar')||stCmp(a,b));
@@ -3569,7 +3574,7 @@ function rgCols(G,k){
  return C}
 const rgInfo=G=>[['الصف',G.g===null?DIVS[ad.div].hint:gName(G.g)],['الشعبة',G.sec||'كل الشعب'],...(ad.tab=='sup'&&rg.j!==''?[['المكملون بمادة',db.subjects[+rg.j]]]:[])];
 const supTitle=k=>{const v=supView(k);return(v=='2'?'امتحانات الدور الثاني':v=='f'?'الدرجة الأخيرة بعد الدور الثاني':'درجات الإكمال — '+rgTitle(k))+(rg.j!==''?' — المكملون بمادة '+db.subjects[+rg.j]:'')};
-const supHead=(G,k)=>`<div class="rh3"><div class="r">${E(db.school)}</div><div class="c"><b class="big">سجل المكملين</b><br>${E(supTitle(k))}<br>للسنة الدراسية ${E(db.year)}</div><div class="l">الصف : ${E(G.g===null?DIVS[ad.div].hint:gName(G.g))}<br>الشعبة : ${E(G.sec||'كل الشعب')}</div></div>`;
+const supHead=(G,k)=>`<div class="rh3"><div class="r">${E(db.school)}</div><div class="c"><b class="big">سجل أسماء المكملين</b><br>${E(supTitle(k))}<br>للسنة الدراسية ${E(db.year)}</div><div class="l">الصف : ${E(G.g===null?DIVS[ad.div].hint:gName(G.g))}<br>الشعبة : ${E(G.sec||'كل الشعب')}</div></div>`;
 const rgFoot=G=>[`عدد التلاميذ: ${G.list.length}`,...(G.g===null?[]:[sign('مرشد الصف',advisorOf(G.g,G.sec||(secs(G.g).length==1?secs(G.g)[0]:'')))]),sign('مدير المدرسة',db.principal)];
 function rgDoc(G,k,edit){
  const C=rgCols(G,k),sum=C.reduce((a,c)=>a+c.w,0);
@@ -3614,6 +3619,52 @@ function rgFile(f){const{a,k}=rgGroups();if(!a.length)return alert('لا توج�
   return{name:G.g===null?LISTS[ad.tab][1]:[gName(G.g),G.sec].filter(x=>x).join(' - '),title,sub:[info.map(x=>x[0]+': '+x[1]).join(' | '),'العام الدراسي: '+db.year],head:C.map(c=>c.h),nm:C.findIndex(c=>c.nm),compact:1,
   rows:G.list.map((s,i)=>C.map(c=>c.reg?ltrx(c.v(s,i)):mk(c.cls?c.cls(s):'',c.nm?c.v(s,i):gf(c.v(s,i),s)))),foot:rgFoot(G)}}),ad.tab=='sup')}
 
+/* ================= سجل المكملين (ورقة الإدارة): سطران لكل تلميذ مكمل ================= */
+const cmpCtx=()=>ad.div=='up'?{up:1,g:ad.ug,sec:st.sec}:{up:0,g:lp.g,sec:lp.sec};
+const cmpList=c=>classSt(c.g,c.sec).filter(s=>resP(s,11).s=='مكمل');
+/* أسطر التلميذ: سطر لكل مادة إكمال، وسطران على الأقل */
+function cmpLines(s,c){const a=lowOf(s,11),n=Math.max(2,a.length),res=gf(after2(s),s);
+ return Array.from({length:n},(_,i)=>{const j=a[i];if(j===undefined)return{res,s,n};
+  const r2=g(s.id,j,12),fin_=r2!==null?cellVal(s,j,13):null,v1=cellVal(s,j,11),an=val(s.id,j,9);
+  return{res,s,n,sub:db.subjects[j],a:c.up?RG(an,s.g):RG(v1,s.g),aLo:c.up?(typeof an=='number'&&an<passOf(s.g)):(typeof v1=='number'&&v1<passOf(s.g)),
+   r2:RG(r2,s.g),f:typeof fin_=='number'?RG(fin_,s.g):'',fw:typeof fin_=='number'?words(Math.round(fin_)):'',fLo:typeof fin_=='number'&&fin_<passOf(s.g)}})}
+const cmpTitle=c=>c.up?`سجل المكملين (${db.grades[c.g]})`:'سجل المكملين (الصفوف الأولية)';
+const cmpFoot=(c,n)=>[`عدد التلاميذ المكملين: ${n}`,sign('مرشد الصف',advisorOf(c.g,c.sec||(secs(c.g).length==1?secs(c.g)[0]:''))),sign('مدير المدرسة',db.principal)];
+/* عدد التلاميذ في الورقة من إعداد «عدد الأسماء» (سطران لكل تلميذ) */
+const cmpPer=()=>window.pgN?Math.max(3,Math.floor(pgN('lst')/2)):10;
+function cmpDoc(c,L,last,total){
+ const W=c.up?[4,9,21,10,11,8,8,6,12,8,10]:[4,10,26,11,16,13,13,12,12];
+ const sum=W.reduce((a,b)=>a+b,0);
+ const head=c.up
+  ?`<tr><th rowspan="2">ت</th><th rowspan="2">رقم القيد</th><th rowspan="2">اسم التلميذ</th><th rowspan="2">الصف والشعبة</th><th rowspan="2">المادة</th><th rowspan="2">درجة السعي السنوي</th><th rowspan="2">درجة الدور الثاني</th><th colspan="2">الدرجة النهائية</th><th rowspan="2">النتيجة</th><th rowspan="2">التوقيع</th></tr><tr><th>رقماً</th><th>كتابة</th></tr>`
+  :`<tr><th>ت</th><th>رقم القيد</th><th>اسم التلميذ</th><th>الصف والشعبة</th><th>المادة</th><th>درجة الامتحان الدور الأول</th><th>درجة الامتحان الدور الثاني</th><th>النتيجة</th><th>التوقيع</th></tr>`;
+ const td=(v,cl='',rs=0)=>`<td${rs>1?` rowspan="${rs}"`:''}${cl?` class="${cl}"`:''}>${dcHtml(E(v))}</td>`;
+ const body=L.map(([s,i])=>{const ln=cmpLines(s,c),n=ln.length,gs=gName(s.g)+(s.sec?' / '+s.sec:'');
+  return ln.map((x,k)=>{const f=k==0;
+   const pre=f?`${td(i+1,'',n)}<td class="reg"${n>1?` rowspan="${n}"`:''}>${ltr(s.reg||'')}</td>${td(s.n,'nm',n)}${td(gs,'',n)}`:'';
+   const mid=c.up?`${td(x.sub||'')}${td(x.a||'',x.aLo?'lo':'')}${td(x.r2||'')}${td(x.f||'',x.fLo?'lo':'')}${td(x.fw||'','sm')}`
+                 :`${td(x.sub||'')}${td(x.a||'',x.aLo?'lo':'')}${td(x.r2||'')}`;
+   const post=f?`${td(x.res||'',resCls(after2(s)),n)}${td('','',n)}`:'';
+   return `<tr>${pre}${mid}${post}</tr>`}).join('')}).join('');
+ return `<div class="adr lst cmp${rsCls('lst')}" style="${rsVar('lst')}"><div class="cmpt">${E(cmpTitle(c))} &nbsp; للعام الدراسي ${E(db.year)}</div>
+ ${rsWrap('lst',`<table class="main"><colgroup>${W.map(w=>`<col style="width:${w*100/sum}%">`).join('')}</colgroup><thead>${head}</thead><tbody>${body}</tbody></table>`)}</div>`}
+function cmpPages(c,edit){const l=cmpList(c).map((s,i)=>[s,i]);if(!l.length)return[];const out_=[];
+ const per=cmpPer();for(let i=0;i<l.length;i+=per)out_.push(cmpDoc(c,l.slice(i,i+per),i+per>=l.length,l.length));return out_}
+function cmpPage(){const c=cmpCtx(),n=cmpList(c).length;
+ const sSel=c.up?`<div class="bar np"><label>الشعبة: <select onchange="st.sec=this.value;go()"><option value="">كل الشعب</option>${secs(c.g).map(x=>`<option${x==c.sec?' selected':''}>${E(x)}</option>`).join('')}</select></label></div>`:'';
+ const pg=cmpPages(c);
+ return rsPanel('lst')+sSel+(n?`<div class="bar np"><button class="b" onclick="cmpPrint()">معاينة وطباعة / PDF</button><button onclick="cmpFile('xlsx')">تصدير Excel</button><button onclick="cmpFile('docx')">تصدير Word</button></div>`:'')
+  +`<p class="np note">عدد المكملين: ${n} تلميذ${c.up?'':' — درجة الدور الأول هي الدرجة النهائية في الدور الأول'}. تُملأ درجات الدور الثاني من سجل الإكمال، وتبقى الخانات فارغة للكتابة اليدوية إن لم تُدخل.</p>`
+  +(pg.length?pg.map(h=>`<div class="tw lw">${h}</div>`).join(''):empty('لا يوجد تلاميذ مكملون حسب درجات الدور الأول.'))}
+function cmpPrint(){const c=cmpCtx(),pg=cmpPages(c);if(!pg.length)return alert('لا توجد بيانات');pdfOut(pg.join(''),true)}
+function cmpFile(f){const c=cmpCtx(),L=cmpList(c);if(!L.length)return alert('لا توجد بيانات');
+ const head=c.up?['ت','رقم القيد','اسم التلميذ','الصف والشعبة','المادة','درجة السعي السنوي','درجة الدور الثاني','الدرجة النهائية رقماً','الدرجة النهائية كتابة','النتيجة','التوقيع']
+  :['ت','رقم القيد','اسم التلميذ','الصف والشعبة','المادة','درجة الامتحان الدور الأول','درجة الامتحان الدور الثاني','النتيجة','التوقيع'];
+ const rows=[];L.forEach((s,i)=>cmpLines(s,c).forEach((x,k)=>{const a=k==0?[i+1,ltrx(s.reg),s.n,gName(s.g)+(s.sec?' / '+s.sec:'')]:['','','',''];
+  rows.push([...a,x.sub||'',x.a||'',x.r2||'',...(c.up?[x.f||'',x.fw||'']:[]),k==0?x.res||'':'',''])}));
+ const title=cmpTitle(c);
+ out(f,title,[{name:title,title,sub:[(c.up?db.grades[c.g]:'الصفوف الأولية')+(c.sec?' — شعبة '+c.sec:'')+' | العام الدراسي: '+db.year],head,nm:2,compact:1,rows,foot:cmpFoot(c,L.length)}],true)}
+
 
 /* ================= سجل القرارات (الخامس والسادس): مرتبط بالدرجة النهائية ودرجة القرار ================= */
 function decRes(s){const o=decRes0(s);o.t=gf(o.t,s);return o}
@@ -3652,7 +3703,7 @@ const m_=()=>AR(+db.dec||0);
 /* ================= الصفوف الأولية: صف وشعبة ← امتحان ← سجلات ================= */
 const lp={g:null,sec:'',ex:null,tab:'uni',view:'in',who:'',pm:2};
 const EXAMS={mid:'نصف السنة',r1:'نهاية السنة — الدور الأول',r2:'نهاية السنة — الدور الثاني'};
-const LTABS=[['uni','قائمة الموحدة'],['low','سجل درجات الصفوف الأولية'],['pass','سجل الناجحين'],['sup','سجل المكملين'],['fail','سجل الراسبين'],['top','استخراج الأوائل'],['rate','نسب النجاح'],['cert','الشهادات والنتائج']];
+const LTABS=[['uni','قائمة الموحدة'],['low','سجل درجات الصفوف الأولية'],['pass','سجل الناجحين'],['sup','سجل أسماء المكملين'],['cmp','سجل المكملين'],['fail','سجل الراسبين'],['top','استخراج الأوائل'],['rate','نسب النجاح'],['cert','الشهادات والنتائج']];
 const classSt=(gi,sec)=>db.students.filter(s=>s.g==gi&&(!sec||s.sec==sec)).sort((a,b)=>stCmp(a,b));
 /* تلاميذ الامتحان: في الدور الثاني مكملو الدور الأول فقط */
 const exList=(sec=lp.sec)=>classSt(lp.g,sec).filter(s=>lp.ex!='r2'||resP(s,11).s=='مكمل');
@@ -3799,7 +3850,7 @@ function certBody(l){const sel=(lab,k,o,c,fn='lpPick')=>`<label>${lab}: <select 
   ${certAll().length>PVN?`<p class="note np">المعروض هنا معاينة لأول ${AR(PVN)} تلاميذ من ${AR(certAll().length)} (ولأول شهر محدد) لتسريع الصفحة. زر الطباعة والتصدير يشمل الجميع.</p>`:''}${ycOn()?ycPanel()+`<div class="bpw">${pvOnly(ycHtml)}</div>`:bcOn()?bcPanel()+`<div class="bpw np-pv">${pvOnly(bcHtml)}</div>`:`<details class="np sp"><summary>قالب الشهادة وألوانها وشعار المدرسة</summary>${stylePick('cert')}</details>${pvOnly(certHtml)}`}`:empty('لا يوجد تلاميذ في هذا الصف.')}
 
 /* لوحة تحكم الصفوف الأولية: الامتحان ثم السجلات في قائمة منسدلة */
-const LCPG=[['📝 الدرجات والسجلات',['uni','low']],['✅ النتائج',['pass','sup','fail']],['📊 الأوائل والنسب والشهادات',['top','rate','cert']]];
+const LCPG=[['📝 الدرجات والسجلات',['uni','low']],['✅ النتائج',['pass','sup','cmp','fail']],['📊 الأوائل والنسب والشهادات',['top','rate','cert']]];
 function lpPanel(){const N=Object.fromEntries(LTABS),btn=(on,fn,n)=>`<button type="button" aria-current="${on?'page':'false'}" class="${on?'b':''}" onclick="${fn}">${n}</button>`;
  return `<details class="np cpm"><summary><span>☰ السجلات</span><b>${N[lp.tab]}</b><em>${EXAMS[lp.ex]}</em><i aria-hidden="true">▾</i></summary>
  <div class="cpb">${regList(LCPG.flatMap(x=>x[1]),lp.tab,'lpTab',t=>N[t])}
@@ -3828,6 +3879,7 @@ function lpPage(){
  else if(LISTS[t]){lpSync();const{a,inc,count,k}=rgGroups();
   const view=lp.ex=='r2'&&t=='sup'?`<div class="bar np">${sel('تحت المادة تظهر','view',[['in','درجة الدور الثاني (للكتابة)'],['final','الدرجة الأخيرة']],lp.view)}</div>`:'';
   body=rsPanel('lst')+(a.length?btns('rgPrint()','rgFile','rgFile'):'')+view+`<p class="np note">العدد: ${count} تلميذ${inc?` — لم تكتمل درجات ${inc} تلميذ`:''}</p>`+(a.length?a.map(G=>`<div class="tw">${rgDoc(G,k,1)}</div>`).join(''):empty(LISTS[t][2]+' حسب درجات هذا الامتحان.'))}
+ else if(t=='cmp'){body=cmpPage()}
  else if(t=='top'){body=lp.ex=='r2'?empty('استخراج الأوائل متاح لنصف السنة والدور الأول.'):topPage()}
  else if(t=='rate'){body=noR2||(l.length?btns("rateOut('pdf')",'rateOut','rateOut')+`<div class="tw rates">${htmlDoc(rateSecs(),db.ui.reg)}</div>`:empty('لا يوجد تلاميذ في هذا الصف.'))}
  else{body=noR2||certBody(l)}
