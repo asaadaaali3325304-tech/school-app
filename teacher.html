@@ -3362,7 +3362,7 @@ const DIVS={low:{name:'الصفوف الأولية',hint:'الأول والثا�
  up:{get name(){return ad.ug===null?'الصف الخامس والسادس':db.grades[ad.ug]},get hint(){return ad.ug===null?'الخامس والسادس الابتدائي':gName(ad.ug)+' الابتدائي'},
   get grades(){return ad.ug===null?[4,5]:[ad.ug]},get tabs(){return['entry','uni','g5','g6','subj','sai','pass','sup','cmp','fail','top','rate','cert','dec'].filter(t=>ATABS[t][1].some(i=>this.grades.includes(i)))}}};
 const ATABS={entry:['إدخال الدرجات',[4,5]],uni:['سجل الموحدة',[0,1,2,3,4,5]],low:['سجل درجات الصفوف الأولية',[0,1,2,3]],g5:['سجل درجات الصف الخامس',[4]],g6:['سجل درجات الصف السادس',[5]],subj:['سجل درجات المادة',[4,5]],
- pass:['سجل أسماء الناجحين',[0,1,2,3,4,5]],sup:['سجل أسماء المكملين',[0,1,2,3,4,5]],cmp:['سجل المكملين',[0,1,2,3,4,5]],fail:['سجل أسماء الراسبين',[0,1,2,3,4,5]],
+ pass:['سجل أسماء الناجحين',[0,1,2,3,4,5]],sup:['سجل أسماء المكملين',[0,1,2,3,4,5]],cmp:['سجل تبليغ المكملين',[0,1,2,3,4,5]],fail:['سجل أسماء الراسبين',[0,1,2,3,4,5]],
   top:['استخراج الأوائل',[4,5]],rate:['سجل النسب',[4,5]],cert:['الشهادات والنتائج',[4,5]],sai:['سجل السعي السنوي',[4,5]],dec:['سجل القرارات',[4,5]]};
 const ad={div:null,ug:null,tab:'uni',k:{uni:5,low:10},who:''};
 const gName=gi=>db.grades[gi].replace(/^الصف\s*/,'');
@@ -3628,7 +3628,7 @@ function cmpLines(s,c){const a=lowOf(s,11),n=Math.max(2,a.length),res=gf(after2(
   const r2=g(s.id,j,12),fin_=r2!==null?cellVal(s,j,13):null,v1=cellVal(s,j,11),an=val(s.id,j,9);
   return{res,s,n,sub:db.subjects[j],a:c.up?RG(an,s.g):RG(v1,s.g),aLo:c.up?(typeof an=='number'&&an<passOf(s.g)):(typeof v1=='number'&&v1<passOf(s.g)),
    r2:RG(r2,s.g),f:typeof fin_=='number'?RG(fin_,s.g):'',fw:typeof fin_=='number'?words(Math.round(fin_)):'',fLo:typeof fin_=='number'&&fin_<passOf(s.g)}})}
-const cmpTitle=c=>c.up?`سجل المكملين (${db.grades[c.g]})`:'سجل المكملين (الصفوف الأولية)';
+const cmpTitle=c=>c.up?`سجل تبليغ المكملين (${db.grades[c.g]})`:'سجل تبليغ المكملين (الصفوف الأولية)';
 const cmpFoot=(c,n)=>[`عدد التلاميذ المكملين: ${n}`,sign('مرشد الصف',advisorOf(c.g,c.sec||(secs(c.g).length==1?secs(c.g)[0]:''))),sign('مدير المدرسة',db.principal)];
 /* عدد التلاميذ في الورقة من إعداد «عدد الأسماء» (سطران لكل تلميذ) */
 const cmpPer=()=>window.pgN?Math.max(3,Math.floor(pgN('lst')/2)):10;
@@ -3703,7 +3703,7 @@ const m_=()=>AR(+db.dec||0);
 /* ================= الصفوف الأولية: صف وشعبة ← امتحان ← سجلات ================= */
 const lp={g:null,sec:'',ex:null,tab:'uni',view:'in',who:'',pm:2};
 const EXAMS={mid:'نصف السنة',r1:'نهاية السنة — الدور الأول',r2:'نهاية السنة — الدور الثاني'};
-const LTABS=[['uni','قائمة الموحدة'],['low','سجل درجات الصفوف الأولية'],['pass','سجل الناجحين'],['sup','سجل أسماء المكملين'],['cmp','سجل المكملين'],['fail','سجل الراسبين'],['top','استخراج الأوائل'],['rate','نسب النجاح'],['cert','الشهادات والنتائج']];
+const LTABS=[['uni','قائمة الموحدة'],['low','سجل درجات الصفوف الأولية'],['pass','سجل الناجحين'],['sup','سجل أسماء المكملين'],['cmp','سجل تبليغ المكملين'],['fail','سجل الراسبين'],['top','استخراج الأوائل'],['rate','نسب النجاح'],['cert','الشهادات والنتائج']];
 const classSt=(gi,sec)=>db.students.filter(s=>s.g==gi&&(!sec||s.sec==sec)).sort((a,b)=>stCmp(a,b));
 /* تلاميذ الامتحان: في الدور الثاني مكملو الدور الأول فقط */
 const exList=(sec=lp.sec)=>classSt(lp.g,sec).filter(s=>lp.ex!='r2'||resP(s,11).s=='مكمل');
