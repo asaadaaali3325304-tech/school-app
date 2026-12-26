@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1e3a5f">
+<title>متابعة ولي الأمر</title>
+<style>
+:root{--bg:#eef2f7;--card:#fff;--tx:#0f172a;--mu:#475569;--pr:#1e3a5f;--ac:#2563eb;--bd:#cbd5e1;--er:#b91c1c}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#131c2e;--tx:#e5edf8;--mu:#9fb0c7;--pr:#8fb4e8;--ac:#4f8cff;--bd:#2b3a52;--er:#f87171}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Cairo,Tahoma,Arial,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;line-height:1.7}
+main{max-width:620px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:6px 0 2px;color:var(--pr)}
+.sub{color:var(--mu);font-size:14px;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;box-shadow:0 4px 18px #0f172a14}
+label{display:block;font-weight:700;margin:10px 0 4px;font-size:15px}
+input[type=text],input[type=tel]{width:100%;font:inherit;font-size:18px;padding:12px 14px;border:1.5px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx)}
+input:focus{outline:3px solid #2563eb55;border-color:var(--ac)}
+#code{letter-spacing:.35em;text-align:center;font-size:24px;direction:ltr}
+.chk{display:flex;gap:8px;align-items:center;margin:12px 0;font-size:14px;color:var(--mu)}
+.chk input{width:20px;height:20px}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 18px;cursor:pointer;min-height:46px}
+.go{width:100%;background:var(--ac);color:#fff;font-size:17px;margin-top:6px}
+.go[disabled]{opacity:.6}
+.sec{background:transparent;color:var(--pr);border:1.5px solid var(--bd)}
+.msg{margin:12px 0 0;padding:10px 14px;border-radius:12px;font-size:15px;display:none}
+.msg.on{display:block}
+.msg.er{background:#fef2f2;color:var(--er);border:1px solid #fca5a5}
+.msg.in{background:#eff6ff;color:#1e40af;border:1px solid #93c5fd}
+.kids{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.kids button{background:var(--card);border:1.5px solid var(--bd);color:var(--tx);padding:8px 14px;min-height:40px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.bar button{flex:1 1 120px}
+.pr{background:var(--ac);color:#fff}
+.note{font-size:13px;color:var(--mu);text-align:center;margin:16px 0 4px}
+.off{display:none}
+@media print{body{background:#fff}main{max-width:none;padding:0}.bar,.sub,h1,.note,#login,.msg{display:none!important}.card{border:0;box-shadow:none;padding:0}}
+</style>
+<style id="certcss"></style>
+</head>
+<body>
+<main>
+<h1>متابعة ولي الأمر</h1>
+<p class="sub">أدخل اسم التلميذ والرمز الذي استلمته من المدرسة لتطّلع على درجاته.</p>
+<div id="login" class="card">
+ <div id="kids" class="kids off"></div>
+ <form id="f" autocomplete="off">
+  <label for="nm">اسم التلميذ</label>
+  <input id="nm" type="text" placeholder="مثال: أحمد علي" autocomplete="off" required>
+  <label for="code">الرمز (6 أرقام)</label>
+  <input id="code" type="tel" inputmode="numeric" pattern="[0-9٠-٩]*" maxlength="6" placeholder="••••••" autocomplete="off" required>
+  <label class="chk"><input id="rem" type="checkbox"> تذكّر هذا التلميذ على هذا الجهاز</label>
+  <button class="go" id="btn" type="submit">عرض الدرجات</button>
+ </form>
+ <div id="m" class="msg" role="alert"></div>
+</div>
+<div id="view" class="off">
+ <div class="bar"><button class="sec" id="back" type="button">→ رجوع</button><button class="sec" id="ref" type="button">↻ تحديث</button><button class="pr" id="prt" type="button">🖨 حفظ / طباعة PDF</button></div>
+ <div id="m2" class="msg" role="status"></div>
+ <div class="card" id="res"></div>
+</div>
+<p class="note">في حال وجود خطأ في البيانات يرجى مراجعة إدارة المدرسة.</p>
+</main>
+<script>
+/* عرض شهادة ولي الأمر: مشترك بين صفحة ولي الأمر (parent.html) ومعاينة المدير */
+window.PARCERT=(function(){
+const GN=['الأول','الثاني','الثالث','الرابع','الخامس','السادس'];
+const AD='٠١٢٣٤٥٦٧٨٩';
+const ar=v=>String(v).replace(/\d/g,d=>AD[+d]);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ترتيب الفترات من الأحدث إلى الأقدم: الدرجة النهائية ثم الامتحان النهائي... ثم الأشهر */
+const ORDER=[13,12,11,10,9,8,7,6,14,5,4,3,2,1,0];
+const num=v=>v!==null&&v!==''&&v!==undefined&&!isNaN(+v);
+const fmt=v=>num(v)?ar(+v):(v===null||v===undefined||v===''?'—':esc(v));
+const RC={'ناجح':'pass','مكمل':'sup','راسب':'fail'};
+const css=`.pcert{font-family:Cairo,Tahoma,Arial,sans-serif;color:#0f172a;line-height:1.7;direction:rtl}
+.pcert .ph{display:flex;align-items:center;gap:12px;padding:14px;border:2px solid #1e3a5f;border-radius:14px;background:#f5f8fc}
+.pcert .ph img{width:62px;height:62px;object-fit:contain;border-radius:10px;background:#fff}
+.pcert .ph b{display:block;font-size:18px;color:#1e3a5f}
+.pcert .ph span{font-size:13px;color:#475569}
+.pcert .pi{margin:12px 0;padding:12px 14px;border:1px solid #cbd5e1;border-radius:12px;background:#fff}
+.pcert .pi b{font-size:20px}
+.pcert .pi div{color:#334155;font-size:14px}
+.pcert .pc{margin:14px 0;border:1.5px solid #94a3b8;border-radius:14px;overflow:hidden;background:#fff;break-inside:avoid}
+.pcert .pc h3{margin:0;padding:9px 14px;background:#1e3a5f;color:#fff;font-size:16px}
+.pcert table{width:100%;border-collapse:collapse}
+.pcert th,.pcert td{padding:7px 12px;border-bottom:1px solid #e2e8f0;text-align:right;font-size:15px}
+.pcert th{background:#eef2f7;font-size:13px;color:#475569}
+.pcert td.n{text-align:center;font-weight:700;width:28%}
+.pcert tr.lo td.n{color:#b91c1c}
+.pcert tfoot td{font-weight:700;background:#f8fafc}
+.pcert .rs{margin:10px 14px;padding:9px 14px;border-radius:10px;font-size:16px;font-weight:700;border:1.5px solid}
+.pcert .rs.pass{background:#ecfdf3;color:#166534;border-color:#86efac}
+.pcert .rs.sup{background:#fffbeb;color:#92400e;border-color:#fcd34d}
+.pcert .rs.fail{background:#fef2f2;color:#991b1b;border-color:#fca5a5}
+.pcert .tx{margin:6px 14px 10px;font-size:14px;color:#334155}
+.pcert .ft{margin-top:16px;padding:10px 14px;border-top:2px dashed #94a3b8;font-size:13px;color:#475569;text-align:center}
+.pcert .none{padding:22px;text-align:center;border:1.5px dashed #94a3b8;border-radius:14px;color:#475569;margin:14px 0}
+@media print{.pcert{font-size:12px}.pcert .pc{margin:8px 0}}`;
+function period(k,r){
+ const mx=+r.mx||0,ps=+r.ps||0,sub=Array.isArray(r.sub)?r.sub:[];
+ const rows=sub.map(x=>{const lo=num(x[1])&&ps&&+x[1]<ps;return `<tr${lo?' class="lo"':''}><td>${esc(x[0])}</td><td class="n">${fmt(x[1])}</td></tr>`}).join('');
+ const tot=num(r.tot)?`<tfoot><tr><td>المجموع</td><td class="n">${fmt(r.tot)}</td></tr></tfoot>`:'';
+ let h=`<section class="pc"><h3>${esc(r.t||'')}</h3>`;
+ if(rows)h+=`<table><thead><tr><th>المادة</th><th>الدرجة${mx?' (من '+ar(mx)+')':''}</th></tr></thead><tbody>${rows}</tbody>${tot}</table>`;
+ if(r.res)h+=`<div class="rs ${RC[r.res]||''}">النتيجة: ${esc(r.res)}</div>`;
+ if(Array.isArray(r.sup)&&r.sup.length)h+=`<p class="tx"><b>المواد المطلوب إكمالها:</b> ${r.sup.map(esc).join(' و ')}</p>`;
+ if(Array.isArray(r.r2)&&r.r2.length)h+=`<table><thead><tr><th>مادة الدور الثاني</th><th>درجة الدور الثاني</th><th>الدرجة النهائية</th></tr></thead><tbody>${r.r2.map(x=>`<tr><td>${esc(x[0])}</td><td class="n">${fmt(x[1])}</td><td class="n">${fmt(x[2])}</td></tr>`).join('')}</tbody></table>`;
+ if(r.note)h+=`<p class="tx">${esc(r.note)}</p>`;
+ if(r.abs&&typeof r.abs=='object')h+=`<p class="tx">الغياب: <b>${fmt(r.abs.a||0)}</b> يوماً — المجاز: <b>${fmt(r.abs.l||0)}</b> يوماً</p>`;
+ return h+'</section>'}
+function html(rec){
+ const hd=rec.hdr||{},pub=rec.pub||{},ks=Object.keys(pub).map(k=>+String(k).replace(/^p/,'')).filter(k=>k===k).sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b));
+ const logo=typeof hd.logo=='string'&&/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(hd.logo)?`<img src="${hd.logo}" alt="">`:'';
+ const gn=GN[+rec.g]!==undefined?'الصف '+GN[+rec.g]:'';
+ let h=`<div class="pcert"><div class="ph">${logo}<div><b>${esc(hd.school||'')}</b><span>${[hd.year?'العام الدراسي '+ar(esc(hd.year)):'',hd.principal?'المدير: '+esc(hd.principal):''].filter(Boolean).join(' — ')}</span></div></div>
+ <div class="pi"><b>${esc(rec.nm)}</b><div>${esc(gn)}${rec.sec?' — الشعبة '+esc(rec.sec):''}</div></div>`;
+ if(!ks.length)h+='<div class="none">لم تُنشر درجات هذا التلميذ بعد.<br>ستظهر هنا فور نشرها من المدرسة.</div>';
+ else h+=ks.map(k=>period(k,pub['p'+k]||pub[k]||{})).join('');
+ const last=ks.map(k=>(pub['p'+k]||pub[k]||{}).at||0).reduce((a,b)=>Math.max(a,b),0);
+ h+=`<div class="ft">للاطلاع فقط، ولا تغني عن الشهادة الرسمية الصادرة عن المدرسة.${last?'<br>آخر نشر: '+ar(new Date(last).toLocaleDateString('en-GB')):''}</div></div>`;
+ return h}
+return{css,html,ar,esc}})();
+
+const SB_URL='https://nmrxbktimzgivnkzmsgh.supabase.co',SB_KEY='sb_publishable_rUyVXZafgw0yL_ms5ywv7Q_08xmfUsi';
+const $=s=>document.querySelector(s);
+const KEY='par_kids_v1';
+const rd=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}};
+const wr=a=>{try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}};
+const dig=s=>String(s||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+$('#certcss').textContent=PARCERT.css;
+let cur=null;
+function say(el,t,c){el.textContent=t||'';el.className='msg'+(t?' on '+(c||'er'):'')}
+async function rpc(nm,code){
+ const r=await fetch(SB_URL+'/rest/v1/rpc/parent_login',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_name:nm,p_code:code})});
+ if(!r.ok)throw new Error('net');
+ return r.json()}
+const ERR={auth:'الاسم أو الرمز غير صحيح. تأكد من كتابة اسم التلميذ كما هو في المدرسة والرمز المكوّن من 6 أرقام.',lock:'محاولات كثيرة غير صحيحة. حاول بعد بضع دقائق.',off:'الخدمة غير متاحة حالياً. راجع إدارة المدرسة.'};
+function show(rec,cached){
+ cur=rec;$('#login').classList.add('off');$('#view').classList.remove('off');
+ $('#res').innerHTML=PARCERT.html(rec);
+ say($('#m2'),cached?'لا يوجد اتصال بالإنترنت. هذه آخر نسخة محفوظة على هذا الجهاز.':'','in');scrollTo(0,0)}
+function kids(){const a=rd(),k=$('#kids');
+ if(!a.length){k.className='kids off';k.innerHTML='';return}
+ k.className='kids';k.innerHTML=a.map((x,i)=>`<button type="button" data-i="${i}">${PARCERT.esc(x.nm)}</button>`).join('')+'<button type="button" data-x="1" style="border-style:dashed">نسيان الأجهزة المحفوظة</button>'}
+$('#kids').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.x){if(confirm('حذف التلاميذ المحفوظين من هذا الجهاز؟')){wr([]);kids()}return}
+ const x=rd()[+b.dataset.i];if(x)go(x.nm,x.code,true)};
+async function go(nm,code,saved){
+ const btn=$('#btn');btn.disabled=true;say($('#m'),'');
+ try{
+  const r=await rpc(nm,code);
+  if(r&&r.ok){
+   if($('#rem').checked||saved){const a=rd().filter(x=>x.code!==code);a.unshift({nm:r.nm||nm,code,cache:r});wr(a.slice(0,6))}
+   show(r,false);kids()
+  }else say($('#m'),ERR[(r&&r.e)||'auth']||ERR.auth)
+ }catch(e){
+  const c=saved?rd().find(x=>x.code===code):null;
+  if(c&&c.cache)show(c.cache,true);else say($('#m'),'تعذّر الاتصال. تحقق من الإنترنت وحاول مرة أخرى.')
+ }finally{btn.disabled=false}}
+$('#f').onsubmit=e=>{e.preventDefault();const nm=$('#nm').value.trim(),code=dig($('#code').value).replace(/\D/g,'');
+ if(code.length!==6){say($('#m'),'الرمز يتكوّن من 6 أرقام.');return}
+ go(nm,code,false)};
+$('#back').onclick=()=>{cur=null;$('#view').classList.add('off');$('#login').classList.remove('off');$('#code').value='';kids()};
+$('#ref').onclick=()=>{const a=rd(),x=a.find(y=>cur&&y.nm===cur.nm);if(x)go(x.nm,x.code,true);else{$('#back').onclick();say($('#m'),'اكتب الاسم والرمز مرة أخرى للتحديث.','in')}};
+$('#prt').onclick=()=>print();
+kids();
+</script>
+</body>
+</html>
