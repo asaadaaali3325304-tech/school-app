@@ -37,7 +37,7 @@ button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 18p
 .pr{background:var(--ac);color:#fff}
 .note{font-size:13px;color:var(--mu);text-align:center;margin:16px 0 4px}
 .off{display:none}
-@media print{body{background:#fff}main{max-width:none;padding:0}.bar,.sub,h1,.note,#login,.msg{display:none!important}.card{border:0;box-shadow:none;padding:0}}
+@media print{body{background:#fff}main{max-width:none;padding:0}.bar,.sub,h1,.note,#login,.msg,#notes,#vnotes{display:none!important}.card{border:0;box-shadow:none;padding:0}}
 </style>
 <style id="certcss"></style>
 </head>
@@ -45,6 +45,7 @@ button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 18p
 <main>
 <h1>متابعة ولي الأمر</h1>
 <p class="sub">أدخل اسم التلميذ والرمز الذي استلمته من المدرسة لتطّلع على درجاته.</p>
+<div id="notes"></div>
 <div id="login" class="card">
  <div id="kids" class="kids off"></div>
  <form id="f" autocomplete="off">
@@ -60,6 +61,7 @@ button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 18p
 <div id="view" class="off">
  <div class="bar"><button class="sec" id="back" type="button">→ رجوع</button><button class="sec" id="ref" type="button">↻ تحديث</button><button class="pr" id="prt" type="button">🖨 حفظ / طباعة PDF</button></div>
  <div id="m2" class="msg" role="status"></div>
+ <div id="vnotes"></div>
  <div class="card" id="res"></div>
 </div>
 <p class="note">في حال وجود خطأ في البيانات يرجى مراجعة إدارة المدرسة.</p>
@@ -99,31 +101,84 @@ const css=`.pcert{font-family:Cairo,Tahoma,Arial,sans-serif;color:#0f172a;line-h
 .pcert .tx{margin:6px 14px 10px;font-size:14px;color:#334155}
 .pcert .ft{margin-top:16px;padding:10px 14px;border-top:2px dashed #94a3b8;font-size:13px;color:#475569;text-align:center}
 .pcert .none{padding:22px;text-align:center;border:1.5px dashed #94a3b8;border-radius:14px;color:#475569;margin:14px 0}
-@media print{.pcert{font-size:12px}.pcert .pc{margin:8px 0}}`;
-function period(k,r){
- const mx=+r.mx||0,ps=+r.ps||0,sub=Array.isArray(r.sub)?r.sub:[];
- const rows=sub.map(x=>{const lo=num(x[1])&&ps&&+x[1]<ps;return `<tr${lo?' class="lo"':''}><td>${esc(x[0])}</td><td class="n">${fmt(x[1])}</td></tr>`}).join('');
- const tot=num(r.tot)?`<tfoot><tr><td>المجموع</td><td class="n">${fmt(r.tot)}</td></tr></tfoot>`:'';
- let h=`<section class="pc"><h3>${esc(r.t||'')}</h3>`;
- if(rows)h+=`<table><thead><tr><th>المادة</th><th>الدرجة${mx?' (من '+ar(mx)+')':''}</th></tr></thead><tbody>${rows}</tbody>${tot}</table>`;
- if(r.res)h+=`<div class="rs ${RC[r.res]||''}">النتيجة: ${esc(r.res)}</div>`;
- if(Array.isArray(r.sup)&&r.sup.length)h+=`<p class="tx"><b>المواد المطلوب إكمالها:</b> ${r.sup.map(esc).join(' و ')}</p>`;
- if(Array.isArray(r.r2)&&r.r2.length)h+=`<table><thead><tr><th>مادة الدور الثاني</th><th>درجة الدور الثاني</th><th>الدرجة النهائية</th></tr></thead><tbody>${r.r2.map(x=>`<tr><td>${esc(x[0])}</td><td class="n">${fmt(x[1])}</td><td class="n">${fmt(x[2])}</td></tr>`).join('')}</tbody></table>`;
- if(r.note)h+=`<p class="tx">${esc(r.note)}</p>`;
- if(r.abs&&typeof r.abs=='object')h+=`<p class="tx">الغياب: <b>${fmt(r.abs.a||0)}</b> يوماً — المجاز: <b>${fmt(r.abs.l||0)}</b> يوماً</p>`;
- return h+'</section>'}
+@media print{.pcert{font-size:12px}.pcert .pc{margin:8px 0}}
+.pcert .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.pcert table.pt{table-layout:auto;min-width:100%}
+.pcert .pt th,.pcert .pt td{padding:6px 3px;font-size:13px;border:1px solid #e2e8f0}
+.pcert .pt th{background:#1e3a5f;color:#fff;vertical-align:bottom;text-align:center}
+.pcert .pt th.sj,.pcert .pt td.sj{position:sticky;right:0;background:#eef2f7;color:#0f172a;text-align:right;font-weight:700;min-width:88px;z-index:1;font-size:13px}
+.pcert .pt th.sj{background:#1e3a5f;color:#fff;vertical-align:middle}
+.pcert .pt td.n{text-align:center;width:auto;min-width:30px}
+.pcert .pt td.lo{color:#b91c1c;font-weight:800}
+.pcert .vt{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;margin:0 auto;font-size:12px;font-weight:700;line-height:1.3}
+.pcert .pt tfoot td{background:#f8fafc;font-weight:700}
+.pcert .pt tfoot td.sj{background:#e2e8f0}
+.pcert .rb{display:inline-block;padding:1px 6px;border-radius:8px;font-size:12px;font-weight:800;border:1px solid}
+.pcert .rb.pass{background:#ecfdf3;color:#166534;border-color:#86efac}.pcert .rb.sup{background:#fffbeb;color:#92400e;border-color:#fcd34d}.pcert .rb.fail{background:#fef2f2;color:#991b1b;border-color:#fca5a5}
+.pn{margin:12px 0;padding:12px 14px;border-radius:14px;border:1.5px solid;direction:rtl;font-family:Cairo,Tahoma,Arial,sans-serif;color:#0f172a;line-height:1.7}
+.pn h4{margin:0 0 4px;font-size:16px}.pn h4 .sc{display:inline-block;margin-inline-start:8px;font-size:12px;font-weight:700;background:#0000000d;border-radius:8px;padding:0 8px}
+.pn p{margin:4px 0;font-size:15px}.pn small{display:block;margin-top:6px;color:#475569;font-size:12px}
+.pn.hol{background:#fff7ed;border-color:#fdba74}.pn.ins{background:#fef2f2;border-color:#fca5a5}.pn.exm{background:#eff6ff;border-color:#93c5fd}
+.pn .tw{margin-top:6px;background:#fff;border-radius:10px;overflow-x:auto}
+.pn table{width:100%;border-collapse:collapse}.pn th,.pn td{padding:6px 10px;border-bottom:1px solid #dbeafe;text-align:right;font-size:14px}.pn th{background:#dbeafe;color:#1e3a8a;font-size:13px}.pn td.n{text-align:center;white-space:nowrap}
+@media(prefers-color-scheme:dark){.pn{color:#0f172a}}
+@media print{.pcert .hint{display:none}.pcert .tw{overflow:visible}.pcert .pt th,.pcert .pt td{font-size:11px;padding:3px 3px}.pcert .vt{font-size:10px}.pcert .pt th.sj,.pcert .pt td.sj{position:static;min-width:70px}.pn{display:none}}`;
+const CHRON=[0,1,2,3,4,5,14,6,7,8,9,10,11];
+const cell=(v,ps)=>{const lo=num(v)&&ps&&+v<ps;return `<td class="n${lo?' lo':''}">${fmt(v)}</td>`};
+const per=(pub,k)=>pub['p'+k]||pub[k]||{};
+/* جدول واحد: المواد في الصفوف والفترات المنشورة في الأعمدة */
+function table(ks,pub){
+ const R=ks.map(k=>per(pub,k)),names=[];
+ R.forEach(r=>(Array.isArray(r.sub)?r.sub:[]).forEach(x=>{if(!names.includes(x[0]))names.push(x[0])}));
+ if(!names.length&&!R.some(r=>num(r.tot)))return'';
+ const mxs=[...new Set(R.map(r=>+r.mx||0).filter(Boolean))];
+ const ab=R.some(r=>r.abs&&typeof r.abs=='object'),lv=R.some(r=>r.abs&&typeof r.abs=='object'&&+r.abs.l>0);
+ let h=`<div class="tw"><table class="pt"><thead><tr><th class="sj">المادة</th>${R.map(r=>`<th><div class="vt">${esc(r.t||'')}</div></th>`).join('')}</tr></thead><tbody>`;
+ h+=names.map(nm=>`<tr><td class="sj">${esc(nm)}</td>${R.map(r=>{const x=(Array.isArray(r.sub)?r.sub:[]).find(y=>y[0]===nm);return cell(x?x[1]:null,+r.ps||0)}).join('')}</tr>`).join('');
+ h+='</tbody><tfoot>';
+ if(R.some(r=>num(r.tot)))h+=`<tr><td class="sj">المجموع</td>${R.map(r=>`<td class="n">${fmt(r.tot)}</td>`).join('')}</tr>`;
+ if(R.some(r=>r.res))h+=`<tr><td class="sj">النتيجة</td>${R.map(r=>`<td class="n">${r.res?`<span class="rb ${RC[r.res]||''}">${esc(r.res)}</span>`:''}</td>`).join('')}</tr>`;
+ if(ab)h+=`<tr><td class="sj">أيام الغياب</td>${R.map(r=>`<td class="n">${r.abs&&typeof r.abs=='object'?fmt(r.abs.a||0):''}</td>`).join('')}</tr>`;
+ if(lv)h+=`<tr><td class="sj">المجاز</td>${R.map(r=>`<td class="n">${r.abs&&typeof r.abs=='object'?fmt(r.abs.l||0):''}</td>`).join('')}</tr>`;
+ h+='</tfoot></table></div>';
+ if(mxs.length==1)h+=`<p class="tx">الدرجة العظمى لكل مادة: ${ar(mxs[0])} — الدرجة الحمراء أقل من درجة النجاح.</p>`;
+ if(R.length>4)h=`<p class="tx hint">↔ اسحب الجدول يميناً ويساراً لرؤية بقية الفترات.</p>`+h;
+ return h}
+function extras(ks,pub){
+ const lastRes=ks.filter(k=>per(pub,k).res).pop();
+ return ks.map(k=>{const r=per(pub,k);let h='';
+  if(r.res&&k===lastRes)h+=`<div class="rs ${RC[r.res]||''}">${esc(r.t||'')} — النتيجة: ${esc(r.res)}</div>`;
+  if(Array.isArray(r.sup)&&r.sup.length)h+=`<p class="tx"><b>المواد المطلوب إكمالها:</b> ${r.sup.map(esc).join(' و ')}</p>`;
+  if(Array.isArray(r.r2)&&r.r2.length)h+=`<section class="pc"><h3>${esc(r.t||'')} — الدور الثاني</h3><table><thead><tr><th>المادة</th><th>درجة الدور الثاني</th><th>الدرجة النهائية</th></tr></thead><tbody>${r.r2.map(x=>`<tr><td>${esc(x[0])}</td><td class="n">${fmt(x[1])}</td><td class="n">${fmt(x[2])}</td></tr>`).join('')}</tbody></table></section>`;
+  if(r.note)h+=`<p class="tx">${esc(r.note)}</p>`;
+  return h}).join('')}
+/* إعلانات المدرسة: عطلة رسمية، تعليمات هامة، جدول امتحانات */
+const KI={hol:['🏫','إعلان من المدرسة'],ins:['⚠️','تعليمات هامة'],exm:['📝','جدول الامتحانات']};
+const dfmt=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(String(d||''));return m?ar(m[3]+'/'+m[2]+'/'+m[1]):esc(d||'')};
+function notes(list,g,sec,gn){
+ if(!Array.isArray(list))return'';
+ const all=g===undefined||g===null;
+ const L=list.filter(n=>n&&KI[n.kind]&&(all||((n.g===null||n.g===undefined||+n.g===+g)&&(!n.sec||n.sec===(sec||'')))));
+ return L.map(n=>{
+  const ic=KI[n.kind],scope=all&&n.g!==null&&n.g!==undefined&&GN[+n.g]!==undefined?`<span class="sc">للصف ${esc(GN[+n.g])}${n.sec?' — شعبة '+esc(n.sec):''}</span>`:'';
+  const rows=Array.isArray(n.rows)?n.rows.filter(r=>Array.isArray(r)):[];
+  let h=`<section class="pn ${n.kind}"><h4>${ic[0]} ${esc(n.title||ic[1])}${scope}</h4>`;
+  if(n.body)h+=`<p>${esc(n.body).replace(/\n/g,'<br>')}</p>`;
+  if(rows.length)h+=`<div class="tw"><table><thead><tr><th>اليوم</th><th>التاريخ</th><th>المادة</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="n">${dfmt(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table></div>`;
+  if(n.exp)h+=`<small>ساري حتى ${dfmt(n.exp)}</small>`;
+  return h+'</section>'}).join('')}
 function html(rec){
- const hd=rec.hdr||{},pub=rec.pub||{},ks=Object.keys(pub).map(k=>+String(k).replace(/^p/,'')).filter(k=>k===k).sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b));
+ const hd=rec.hdr||{},pub=rec.pub||{},ks=Object.keys(pub).map(k=>+String(k).replace(/^p/,'')).filter(k=>k===k).sort((a,b)=>CHRON.indexOf(a)-CHRON.indexOf(b));
  const logo=typeof hd.logo=='string'&&/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(hd.logo)?`<img src="${hd.logo}" alt="">`:'';
  const gn=GN[+rec.g]!==undefined?'الصف '+GN[+rec.g]:'';
  let h=`<div class="pcert"><div class="ph">${logo}<div><b>${esc(hd.school||'')}</b><span>${[hd.year?'العام الدراسي '+ar(esc(hd.year)):'',hd.principal?'المدير: '+esc(hd.principal):''].filter(Boolean).join(' — ')}</span></div></div>
  <div class="pi"><b>${esc(rec.nm)}</b><div>${esc(gn)}${rec.sec?' — الشعبة '+esc(rec.sec):''}</div></div>`;
  if(!ks.length)h+='<div class="none">لم تُنشر درجات هذا التلميذ بعد.<br>ستظهر هنا فور نشرها من المدرسة.</div>';
- else h+=ks.map(k=>period(k,pub['p'+k]||pub[k]||{})).join('');
+ else h+=`<section class="pc"><h3>${esc(rec.nm||'')} — درجات الفترات</h3>${table(ks,pub)}</section>`+extras(ks,pub);
  const last=ks.map(k=>(pub['p'+k]||pub[k]||{}).at||0).reduce((a,b)=>Math.max(a,b),0);
  h+=`<div class="ft">للاطلاع فقط، ولا تغني عن الشهادة الرسمية الصادرة عن المدرسة.${last?'<br>آخر نشر: '+ar(new Date(last).toLocaleDateString('en-GB')):''}</div></div>`;
  return h}
-return{css,html,ar,esc}})();
+return{css,html,notes,ar,esc}})();
 
 const SB_URL='https://nmrxbktimzgivnkzmsgh.supabase.co',SB_KEY='sb_publishable_rUyVXZafgw0yL_ms5ywv7Q_08xmfUsi';
 const $=s=>document.querySelector(s);
@@ -133,6 +188,14 @@ const wr=a=>{try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}};
 const dig=s=>String(s||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
 $('#certcss').textContent=PARCERT.css;
 let cur=null;
+const NK='par_notes_v1';
+let NOTES=(()=>{try{return JSON.parse(localStorage.getItem(NK)||'[]')}catch(e){return[]}})();
+function drawNotes(){$('#notes').innerHTML=PARCERT.notes(NOTES);$('#vnotes').innerHTML=cur?PARCERT.notes(NOTES,cur.g,cur.sec):''}
+async function loadNotes(){
+ try{const r=await fetch(SB_URL+'/rest/v1/rpc/parent_notices',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:'{}'});
+  if(!r.ok)return;const j=await r.json();
+  if(j&&j.ok&&Array.isArray(j.list)){NOTES=j.list;try{localStorage.setItem(NK,JSON.stringify(NOTES))}catch(e){}}
+  drawNotes()}catch(e){}}
 function say(el,t,c){el.textContent=t||'';el.className='msg'+(t?' on '+(c||'er'):'')}
 async function rpc(nm,code){
  const r=await fetch(SB_URL+'/rest/v1/rpc/parent_login',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_name:nm,p_code:code})});
@@ -141,7 +204,7 @@ async function rpc(nm,code){
 const ERR={auth:'الاسم أو الرمز غير صحيح. تأكد من كتابة اسم التلميذ كما هو في المدرسة والرمز المكوّن من 6 أرقام.',lock:'محاولات كثيرة غير صحيحة. حاول بعد بضع دقائق.',off:'الخدمة غير متاحة حالياً. راجع إدارة المدرسة.'};
 function show(rec,cached){
  cur=rec;$('#login').classList.add('off');$('#view').classList.remove('off');
- $('#res').innerHTML=PARCERT.html(rec);
+ $('#res').innerHTML=PARCERT.html(rec);drawNotes();
  say($('#m2'),cached?'لا يوجد اتصال بالإنترنت. هذه آخر نسخة محفوظة على هذا الجهاز.':'','in');scrollTo(0,0)}
 function kids(){const a=rd(),k=$('#kids');
  if(!a.length){k.className='kids off';k.innerHTML='';return}
@@ -164,10 +227,10 @@ async function go(nm,code,saved){
 $('#f').onsubmit=e=>{e.preventDefault();const nm=$('#nm').value.trim(),code=dig($('#code').value).replace(/\D/g,'');
  if(code.length!==6){say($('#m'),'الرمز يتكوّن من 6 أرقام.');return}
  go(nm,code,false)};
-$('#back').onclick=()=>{cur=null;$('#view').classList.add('off');$('#login').classList.remove('off');$('#code').value='';kids()};
+$('#back').onclick=()=>{cur=null;drawNotes();$('#view').classList.add('off');$('#login').classList.remove('off');$('#code').value='';kids()};
 $('#ref').onclick=()=>{const a=rd(),x=a.find(y=>cur&&y.nm===cur.nm);if(x)go(x.nm,x.code,true);else{$('#back').onclick();say($('#m'),'اكتب الاسم والرمز مرة أخرى للتحديث.','in')}};
 $('#prt').onclick=()=>print();
-kids();
+kids();drawNotes();loadNotes();
 </script>
 </body>
 </html>
