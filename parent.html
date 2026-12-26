@@ -12,7 +12,7 @@
 *{box-sizing:border-box}
 html,body{margin:0}
 body{font-family:Cairo,Tahoma,Arial,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;line-height:1.7}
-main{max-width:620px;margin:0 auto;padding:16px}
+main{max-width:780px;margin:0 auto;padding:12px}#res.card{padding:6px}#login,#notes{max-width:620px;margin-inline:auto}@page{margin:8mm}
 h1{font-size:20px;margin:6px 0 2px;color:var(--pr)}
 .sub{color:var(--mu);font-size:14px;margin:0 0 14px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;box-shadow:0 4px 18px #0f172a14}
@@ -122,7 +122,50 @@ const css=`.pcert{font-family:Cairo,Tahoma,Arial,sans-serif;color:#0f172a;line-h
 .pn .tw{margin-top:6px;background:#fff;border-radius:10px;overflow-x:auto}
 .pn table{width:100%;border-collapse:collapse}.pn th,.pn td{padding:6px 10px;border-bottom:1px solid #dbeafe;text-align:right;font-size:14px}.pn th{background:#dbeafe;color:#1e3a8a;font-size:13px}.pn td.n{text-align:center;white-space:nowrap}
 @media(prefers-color-scheme:dark){.pn{color:#0f172a}}
-@media print{.pcert .hint{display:none}.pcert .tw{overflow:visible}.pcert .pt th,.pcert .pt td{font-size:11px;padding:3px 3px}.pcert .vt{font-size:10px}.pcert .pt th.sj,.pcert .pt td.sj{position:static;min-width:70px}.pn{display:none}}`;
+.yc{width:752px;height:1074px;flex:none;display:flex;flex-direction:column;background:#fff;color:#000;border:3px double var(--fr);border-width:6px 6px 10px;padding:8px 6px 6px;font-family:Arial,"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif;font-weight:bold;line-height:1.35;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.yc *{box-sizing:border-box;color:inherit}
+.yc .yh{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:10px;margin-bottom:6px}
+.yc .hr,.yc .hc,.yc .hl{display:flex;flex-direction:column;align-items:center;min-width:0}
+.yc .em1{height:100px;width:100%;display:flex;justify-content:center;align-items:center}.yc .em1 img{max-width:100%;max-height:100%}
+.yc .dir{text-align:center;font-size:14px;font-style:italic;margin-top:auto;margin-bottom:4px;line-height:1.7}
+.yc .adm{border:3px dashed #4a6fb5;border-radius:18px;width:100%;min-height:62px;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px 12px;font-size:17px}
+.yc .ttl{background:var(--or);border:2px solid #4a6fb5;border-radius:12px;min-width:190px;padding:8px 16px;margin:5px 0 6px;font-size:19px;text-align:center}
+.yc .stg{font-size:17px}
+.yc .lg2{height:92px;width:130px;display:flex;justify-content:center;align-items:center;margin-top:4px}.yc .lg2 img{max-width:100%;max-height:100%}
+.yc .hl{padding-top:12px}
+.yc .yl{border:2px solid #4a6fb5;border-radius:8px;padding:5px 26px;font-size:15px}
+.yc .yv{border:2px solid #000;padding:3px 18px;margin-top:14px;font-size:16px}
+.yc .stu{margin-top:auto;margin-bottom:10px;width:100%;display:grid;grid-template-columns:auto 1fr;border-top:3px dashed #000;border-right:3px dashed #000;font-size:14px}
+.yc .stu>*{border-bottom:3px dashed #000;border-left:3px dashed #000;padding:2px 5px;display:flex;align-items:center}.yc .stu b{justify-content:center;text-align:center}
+.yc .ym{flex:1;min-height:0;display:flex}
+.yc table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:3px;margin:0}
+.yc table.mt{height:100%}
+.yc th,.yc td{border:2px solid var(--ln);background:#fff;padding:0 1px;text-align:center;vertical-align:middle;white-space:normal;overflow:hidden;font-size:15px;font-weight:bold;height:auto}
+.yc thead th{height:164px}
+.yc th.ys,.yc th.yr,.yc th.k{background:var(--h)}
+.yc th.ys,.yc th.yr{font-size:18px}.yc th.yr{color:var(--ct)}
+.yc th.v span{display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-size:16px;color:var(--mt)}
+.yc th.v.rd span{color:var(--ct)}
+.yc th.sj{font-size:13px;line-height:1.15;padding:0 1px}
+.yc .mt tbody tr{height:30px}.yc .mt tr.gap{height:10px}.yc .mt tr.gap td{height:10px}
+.yc td.res b{display:block;font-size:17px}.yc td.res small{display:block;font-size:12px;margin-top:6px}.yc td.res small.byq{font-size:17px;font-weight:bold;color:#1257d6;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.yc table.rt{border-collapse:collapse;margin:2px 3px 0;align-self:flex-start}
+.yc .rt th,.yc .rt td{border:2px solid #000;font-size:13.5px;height:34px}.yc .rt th{background:var(--rs)}
+.yc .sig{display:flex;justify-content:space-between;gap:34px;padding:4px 34px 0}
+.yc .sig div{flex:1;text-align:center}.yc .sig span{display:block;background:var(--h);font-size:14px}.yc .sig i{display:block;height:36px;border:2px solid #000;border-radius:9px;margin-top:6px}
+.yc .ft{display:flex;justify-content:space-between;gap:60px;padding:10px 20px 2px}
+.yc .ft div{flex:1;border:2px solid #000;border-radius:9px;padding:5px 8px;text-align:center;font-size:14px}
+.yc td.lo{color:#c62828;text-decoration:underline}
+.yc.y-grid table.mt{border-collapse:collapse}.yc.y-grid th,.yc.y-grid td{border-width:1.5px}
+.yc.y-grid{border-style:solid;border-width:3px}.yc.y-grid .adm{border-style:solid}
+.yc.y-round{border-radius:22px;border-style:solid;border-width:5px}.yc.y-round .mt th,.yc.y-round .mt td{border-radius:8px}
+.yc.y-round .yv,.yc.y-round .stu b{border-radius:6px}
+.yc.y-plain{border:2px solid #000}.yc.y-plain .mt{border-collapse:collapse}.yc.y-plain th,.yc.y-plain td,.yc.y-plain .ttl,.yc.y-plain .sig span{background:#fff}
+.yc.y-plain th,.yc.y-plain td{border:1px solid #000}.yc.y-plain .adm,.yc.y-plain .ttl,.yc.y-plain .yl{border-color:#000}
+
+.ycs{position:relative;width:calc(100% + 8px);margin:6px -4px;height:1074px;overflow:hidden;direction:rtl}.yz{position:absolute;top:0;right:0;width:752px;height:1074px;transform-origin:top right}
+.pn th.mine,.pn td.mine{background:#fef9c3}.pn td.s{font-size:13px;line-height:1.5}.pn.exm th{font-size:12px;padding:6px 5px}.pn.exm td{padding:6px 5px}
+@media print{.ycs{height:auto!important;width:auto;overflow:visible;margin:0 auto;display:flex;justify-content:center;break-inside:avoid;page-break-inside:avoid}.yz{position:static!important;transform:none!important;right:auto!important;zoom:.8}.pcert .rs,.pcert .tx,.pcert .pc,.pcert .ft{break-before:auto}.pcert .hint{display:none}.pcert .tw{overflow:visible}.pcert .pt th,.pcert .pt td{font-size:11px;padding:3px 3px}.pcert .vt{font-size:10px}.pcert .pt th.sj,.pcert .pt td.sj{position:static;min-width:70px}.pn{display:none}}`;
 const CHRON=[0,1,2,3,4,5,14,6,7,8,9,10,11];
 const cell=(v,ps)=>{const lo=num(v)&&ps&&+v<ps;return `<td class="n${lo?' lo':''}">${fmt(v)}</td>`};
 const per=(pub,k)=>pub['p'+k]||pub[k]||{};
@@ -164,21 +207,63 @@ function notes(list,g,sec,gn){
   const rows=Array.isArray(n.rows)?n.rows.filter(r=>Array.isArray(r)):[];
   let h=`<section class="pn ${n.kind}"><h4>${ic[0]} ${esc(n.title||ic[1])}${scope}</h4>`;
   if(n.body)h+=`<p>${esc(n.body).replace(/\n/g,'<br>')}</p>`;
-  if(rows.length)h+=`<div class="tw"><table><thead><tr><th>اليوم</th><th>التاريخ</th><th>المادة</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="n">${dfmt(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table></div>`;
+  if(rows.length&&rows.some(r=>r.length>3)){
+   const gi=[0,1,2,3,4,5].filter(i=>rows.some(r=>String(r[2+i]||'').trim()));
+   h+=`<div class="tw"><table><thead><tr><th>اليوم</th><th>التاريخ</th>${gi.map(i=>`<th${!all&&+g===i?' class="mine"':''}>${esc(GN[i])}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="n">${dfmt(r[1])}</td>${gi.map(i=>`<td class="s${!all&&+g===i?' mine':''}">${esc(r[2+i]||'')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+  else if(rows.length)h+=`<div class="tw"><table><thead><tr><th>اليوم</th><th>التاريخ</th><th>المادة</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="n">${dfmt(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table></div>`;
   if(n.exp)h+=`<small>ساري حتى ${dfmt(n.exp)}</small>`;
   return h+'</section>'}).join('')}
+/* بطاقة الدرجات (النموذج الورقي لجميع الأشهر) — نفس تصميم بطاقة البرنامج */
+const YCL={0:'تشرين الأول',1:'تشرين الثاني',2:'كانون الأول',4:'معدل فصل الأول',5:'نصف السنة',14:'شباط',6:'آذار',7:'نيسان',8:'معدل فصل الثاني',9:'السعي السنوي',10:'امتحان النهائي',11:'الدرجة النهائية'};
+const CALC=[4,5,8,9,10,11],REDK=[4,5,14,8,9,10,11];
+const HEX=/^#[0-9a-fA-F]{3,8}$/;
+const YD={t:'round',h:'#f6bccd',fr:'#ec9bb4',ln:'#6d1f3c',or:'#b9d98a',rs:'#fbe3ea',mt:'#6d1f3c',ct:'#1f3f8f',dir1:'المديرية العامة لتربية نينوى',dir2:'قسم تربية دهوك',dir3:'',adm:'',title:'بطاقة الدرجات',stage:'للمرحلة الابتدائية'};
+const imgOf=v=>typeof v=='string'&&/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v)?`<img src="${v}" alt="">`:'';
+const cv=v=>num(v)?ar(+v):esc(v==null?'':v);
+function card(rec,hd,pub){
+ const u=Object.assign({},YD,hd.yc||{});
+ ['h','fr','ln','or','rs','mt','ct'].forEach(k=>{if(!HEX.test(String(u[k])))u[k]=YD[k]});
+ const T=['form','grid','round','plain'].includes(u.t)?u.t:'round',g=+rec.g,low=g<4;
+ const C=low?[5,11]:[0,1,2,4,5,14,6,7,8,9,10,11],P=k=>pub['p'+k]||pub[k]||null,lab=k=>low&&k==11?'نهاية السنة':YCL[k];
+ const names=[];C.forEach(k=>{const p=P(k);if(p&&Array.isArray(p.sub))p.sub.forEach(x=>{if(!names.includes(x[0]))names.push(x[0])})});
+ const head=`<tr><th class="ys">الدروس</th>${C.map(k=>`<th class="v${CALC.includes(k)?' k':''}${REDK.includes(k)?' rd':''}"><span>${esc(lab(k))}</span></th>`).join('')}<th class="yr">النتيجة</th></tr>`;
+ const f=P(11),fr=f&&f.res||'';
+ const rows=names.map((nm,n)=>`<tr><th class="sj">${esc(nm)}</th>${C.map(k=>{const p=P(k),x=p&&(Array.isArray(p.sub)?p.sub:[]).find(y=>y[0]===nm),v=x?x[1]:null,lo=num(v)&&p&&+p.ps&&+v<+p.ps;return `<td class="gv${lo?' lo':''}">${cv(v)}</td>`}).join('')}${n?'':`<td class="res" rowspan="${names.length}"><b>${esc(fr)}</b></td>`}</tr>`).join('');
+ const tot=C.map(k=>{const p=P(k);return `<td>${CALC.includes(k)&&p&&num(p.tot)?ar(+p.tot):''}</td>`}).join('');
+ const RS=low?[['نتيجة نصف السنة',P(5)],['النتيجة النهائية',P(11)]]:[['نتيجة فصل الأول',P(4)],['نتيجة نصف السنة',P(5)],['نتيجة فصل الثاني',P(8)],['النتيجة النهائية',P(11)]];
+ const school=String(hd.school||''),full=/^\s*مدرس/.test(school)?school:'مدرسة '+school;
+ const yr=String(hd.year||'').split('/').map(x=>`<bdi>${ar(esc(x.trim()))}</bdi>`).join(' / ');
+ const gr=(GN[g]!==undefined?GN[g]:'')+(rec.sec?' / الشعبة '+rec.sec:'');
+ const adv=(Object.values(pub).find(x=>x&&x.adv)||{}).adv||'';
+ const n=names.length||1,cw=((73.2)/C.length).toFixed(3);
+ return `<div class="ycs"><div class="yz"><div class="yc y-${T}" style="--h:${u.h};--fr:${u.fr};--ln:${u.ln};--or:${u.or};--rs:${u.rs};--mt:${u.mt};--ct:${u.ct}">
+ <div class="yh"><div class="hr"><div class="em1">${imgOf(hd.logoR)}</div><div class="dir">${[u.dir1,u.dir2,u.dir3||full].filter(x=>x).map(x=>`<div>${esc(x)}</div>`).join('')}</div></div>
+ <div class="hc"><div class="adm">${esc(u.adm||'إدارة '+full)}</div><div class="ttl">${esc(u.title)}</div><div class="stg">${esc(u.stage)}</div><div class="lg2">${imgOf(hd.logo)}</div></div>
+ <div class="hl"><div class="yl">العام الدراسي</div><div class="yv">${yr}</div><div class="stu"><span>اسم التلميذ :</span><b class="cn3">${esc(rec.nm||'')}</b><span>الصف :</span><b>${esc(gr)}</b></div></div></div>
+ <div class="ym"><table class="mt"><colgroup><col style="width:15%">${C.map(()=>`<col style="width:${cw}%">`).join('')}<col style="width:11.8%"></colgroup><thead>${head}</thead><tbody>${rows}<tr class="gap"><td colspan="${C.length+2}"></td></tr><tr class="tot"><th class="sj">المجموع</th>${tot}<td></td></tr></tbody></table></div>
+ <table class="rt" style="width:${low?50:70}%"><tr>${RS.map(x=>`<th>${x[0]}</th>`).join('')}</tr><tr>${RS.map(x=>`<td>${esc(x[1]&&x[1].res||'')}</td>`).join('')}</tr></table>
+ <div class="sig">${'<div><span>توقيع ولي أمر التلميذ</span><i></i></div>'.repeat(3)}</div>
+ <div class="ft"><div>مرشد الصف : ${esc(adv)}</div><div>مدير المدرسة : ${esc(hd.principal||'')}</div></div></div></div></div>`}
+/* تكبير/تصغير البطاقة لتملأ عرض الشاشة (تحتفظ بتصميمها الورقي كما هو) */
+const FW=752,FH=1074;
+function fit1(el){const w=el.clientWidth;if(!w)return;const z=Math.min(1,w/FW),y=el.firstElementChild;if(!y)return;y.style.transform='scale('+z.toFixed(4)+')';y.style.right=Math.max(0,(w-FW*z)/2)+'px';el.style.height=Math.round(FH*z)+'px'}
+const ro=typeof ResizeObserver!='undefined'?new ResizeObserver(es=>es.forEach(e=>fit1(e.target))):null;
+function fit(root){(root||document).querySelectorAll('.ycs').forEach(el=>{if(ro)ro.observe(el);fit1(el)})}
+if(typeof MutationObserver!='undefined'&&typeof document!='undefined'){let q=0;const mo=new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fit()})});
+ const st=()=>{if(document.body)mo.observe(document.body,{childList:true,subtree:true})};document.body?st():document.addEventListener('DOMContentLoaded',st)}
 function html(rec){
  const hd=rec.hdr||{},pub=rec.pub||{},ks=Object.keys(pub).map(k=>+String(k).replace(/^p/,'')).filter(k=>k===k).sort((a,b)=>CHRON.indexOf(a)-CHRON.indexOf(b));
  const logo=typeof hd.logo=='string'&&/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(hd.logo)?`<img src="${hd.logo}" alt="">`:'';
  const gn=GN[+rec.g]!==undefined?'الصف '+GN[+rec.g]:'';
- let h=`<div class="pcert"><div class="ph">${logo}<div><b>${esc(hd.school||'')}</b><span>${[hd.year?'العام الدراسي '+ar(esc(hd.year)):'',hd.principal?'المدير: '+esc(hd.principal):''].filter(Boolean).join(' — ')}</span></div></div>
+ const top=`<div class="ph">${logo}<div><b>${esc(hd.school||'')}</b><span>${[hd.year?'العام الدراسي '+ar(esc(hd.year)):'',hd.principal?'المدير: '+esc(hd.principal):''].filter(Boolean).join(' — ')}</span></div></div>
  <div class="pi"><b>${esc(rec.nm)}</b><div>${esc(gn)}${rec.sec?' — الشعبة '+esc(rec.sec):''}</div></div>`;
+ let h='<div class="pcert">'+(ks.length?'':top);
  if(!ks.length)h+='<div class="none">لم تُنشر درجات هذا التلميذ بعد.<br>ستظهر هنا فور نشرها من المدرسة.</div>';
- else h+=`<section class="pc"><h3>${esc(rec.nm||'')} — درجات الفترات</h3>${table(ks,pub)}</section>`+extras(ks,pub);
+ else h+=card(rec,hd,pub)+extras(ks,pub);
  const last=ks.map(k=>(pub['p'+k]||pub[k]||{}).at||0).reduce((a,b)=>Math.max(a,b),0);
  h+=`<div class="ft">للاطلاع فقط، ولا تغني عن الشهادة الرسمية الصادرة عن المدرسة.${last?'<br>آخر نشر: '+ar(new Date(last).toLocaleDateString('en-GB')):''}</div></div>`;
  return h}
-return{css,html,notes,ar,esc}})();
+return{css,html,notes,fit,ar,esc}})();
 
 const SB_URL='https://nmrxbktimzgivnkzmsgh.supabase.co',SB_KEY='sb_publishable_rUyVXZafgw0yL_ms5ywv7Q_08xmfUsi';
 const $=s=>document.querySelector(s);
@@ -190,7 +275,7 @@ $('#certcss').textContent=PARCERT.css;
 let cur=null;
 const NK='par_notes_v1';
 let NOTES=(()=>{try{return JSON.parse(localStorage.getItem(NK)||'[]')}catch(e){return[]}})();
-function drawNotes(){$('#notes').innerHTML=PARCERT.notes(NOTES);$('#vnotes').innerHTML=cur?PARCERT.notes(NOTES,cur.g,cur.sec):''}
+function drawNotes(){$('#notes').innerHTML=cur?'':PARCERT.notes(NOTES);$('#vnotes').innerHTML=cur?PARCERT.notes(NOTES,cur.g,cur.sec):''}
 async function loadNotes(){
  try{const r=await fetch(SB_URL+'/rest/v1/rpc/parent_notices',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:'{}'});
   if(!r.ok)return;const j=await r.json();
