@@ -175,6 +175,19 @@ const css=`.pcert{font-family:Cairo,Tahoma,Arial,sans-serif;color:#0f172a;line-h
 .yc.y-plain th,.yc.y-plain td{border:1px solid #000}.yc.y-plain .adm,.yc.y-plain .ttl,.yc.y-plain .yl{border-color:#000}
 
 .ycs{position:relative;width:calc(100% + 8px);margin:6px -4px;height:1074px;overflow:hidden;direction:rtl}.yz{position:absolute;top:0;right:0;width:752px;height:1074px;transform-origin:top right}
+.pn.pe{background:#fff;border:1.5px solid #cbd5e1;padding:8px 6px;margin:8px 0}
+.pe .pe-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;direction:rtl}.pe .pe-tx{flex:1;text-align:center;min-width:0}
+.pe .pe-s{color:#2f6f57;font-weight:800;font-size:clamp(14px,4.2vw,20px);line-height:1.3}.pe .pe-n{color:#2f6f57;font-weight:800;font-size:clamp(12px,3.5vw,17px);line-height:1.35;margin-top:2px}.pe .pe-y{color:#444;font-size:clamp(11px,3vw,14px);margin-top:2px}
+.pe .pe-l{flex:none;width:clamp(38px,11vw,60px)}.pe .pe-l img{width:100%;height:auto;display:block}
+.pe .pe-ln{border:0;border-top:3px double #2f6f57;margin:6px 0}
+.pe .pe-t{width:100%;border-collapse:collapse;border:2px solid #111;table-layout:auto}.pe .pe-t th,.pe .pe-t td{border:1px solid #111;text-align:center;padding:3px 2px;font-size:clamp(11px,3.1vw,15px);line-height:1.4}
+.pe .pe-t th{background:#2f6f57;color:#fff;font-weight:800;padding:4px 2px}.pe .pe-t td{background:#fff}.pe .pe-t tbody tr:nth-child(even) td{background:#e8f3ef}.pe .pe-t td.d{background:#e8f3ef!important;font-weight:700;white-space:nowrap}.pe .pe-t td.dt{white-space:nowrap;font-size:clamp(10px,2.8vw,13px)}
+.pe .pe-t th.mine{background:#a16207}.pe .pe-t td.mine{background:#fef9c3!important;font-weight:800;color:#713f12}
+.pe .pe-t tr.pst td{opacity:.45}.pe .pe-t td.nx{background:#fde047!important;color:#000;outline:3px solid #ea580c;outline-offset:-3px;font-weight:900}.pe .pe-t td.nx.td0{background:#fb923c!important}
+.pe .pe-t td .bd{display:block;font-size:.78em;font-weight:800;color:#9a3412}.pe .pe-t td.nx.td0 .bd{color:#7c2d12}
+.pe .pe-f{margin-top:8px;text-align:right;font-weight:800;font-size:clamp(12px,3.4vw,15px)}.pe .pe-f span{display:block;font-weight:600;color:#333;margin-top:10px}
+.pe .pe-k{margin:6px 0 0;font-size:11px;color:#475569;text-align:right}.pe .pe-k i{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:middle;margin-inline:2px 3px;background:#fde047;outline:2px solid #ea580c}
+.pe .pe-b{margin:0 0 6px;font-size:13px}.pn.pe small{color:#475569;font-size:11px;margin-top:4px}
 .pn th.mine,.pn td.mine{background:#fef9c3}.pn td.s{font-size:13px;line-height:1.5}.pn.exm th{font-size:12px;padding:6px 5px}.pn.exm td{padding:6px 5px}
 @media print{.ycs{height:auto!important;width:auto;overflow:visible;margin:0 auto;display:flex;justify-content:center;break-inside:avoid;page-break-inside:avoid}.yz{position:static!important;transform:none!important;right:auto!important;zoom:.8}.pcert .rs,.pcert .tx,.pcert .pc,.pcert .ft{break-before:auto}.pcert .hint{display:none}.pcert .tw{overflow:visible}.pcert .pt th,.pcert .pt td{font-size:11px;padding:3px 3px}.pcert .vt{font-size:10px}.pcert .pt th.sj,.pcert .pt td.sj{position:static;min-width:70px}.pn{display:none}}`;
 const CHRON=[0,1,2,3,4,5,14,6,7,8,9,10,11];
@@ -209,13 +222,32 @@ function extras(ks,pub){
 /* إعلانات المدرسة: عطلة رسمية، تعليمات هامة، جدول امتحانات */
 const KI={hol:['🏫','إعلان من المدرسة'],ins:['⚠️','تعليمات هامة'],exm:['📝','جدول الامتحانات']};
 const dfmt=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(String(d||''));return m?ar(m[3]+'/'+m[2]+'/'+m[1]):esc(d||'')};
-function notes(list,g,sec,gn){
+function baghdadToday(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Baghdad',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}catch(e){const d=new Date(Date.now()+3*3600000);return d.toISOString().slice(0,10)}}
+function notes(list,g,sec,gn,hd,keep){
  if(!Array.isArray(list))return'';
  const all=g===undefined||g===null;
  const L=list.filter(n=>n&&KI[n.kind]&&(all||((n.g===null||n.g===undefined||+n.g===+g)&&(!n.sec||n.sec===(sec||'')))));
  return L.map(n=>{
   const ic=KI[n.kind],scope=all&&n.g!==null&&n.g!==undefined&&GN[+n.g]!==undefined?`<span class="sc">للصف ${esc(GN[+n.g])}${n.sec?' — شعبة '+esc(n.sec):''}</span>`:'';
   const rows=Array.isArray(n.rows)?n.rows.filter(r=>Array.isArray(r)):[];
+  if(n.kind=='exm'&&rows.length){hd=hd||{};
+   const today=baghdadToday(),ds=rows.map(r=>String(r[1]||'')).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x)).sort();
+   if(!keep&&ds.length&&ds[ds.length-1]<today)return'';   /* انتهى آخر امتحان: يُخفى الجدول (حتى لو كان محفوظاً في الهاتف) */
+   const wide=rows.some(r=>r.length>3),gi=wide?[0,1,2,3,4,5].filter(i=>rows.some(r=>String(r[2+i]||'').trim())):[],mg=!all&&gi.includes(+g);
+   const mine=i=>mg&&+g===i?'mine':'';
+   let nxi=-1;if(mg){let best='';rows.forEach((r,ri)=>{const d=String(r[1]||''),has=String(r[2+(+g)]||'').trim();if(has&&/^\d{4}-\d\d-\d\d$/.test(d)&&d>=today&&(best===''||d<best)){best=d;nxi=ri}})}
+   const sc0=String(hd.school||'').trim(),school=sc0?(/^\s*مدرس/.test(sc0)?sc0:'مدرسة '+sc0):'',lg=imgOf(hd.logo);
+   const dsh=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(String(d||''));return m?ar(m[3]+'/'+m[2]+'/'+m[1].slice(2)):esc(d||'')};
+   let e=`<section class="pn exm pe"><div class="pe-hd"><div class="pe-tx">${school?`<div class="pe-s">${ar(esc(school))}</div>`:''}<div class="pe-n">${esc(n.title||ic[1])}</div>${hd.year?`<div class="pe-y">للعام الدراسي ${ar(hd.year)}</div>`:''}</div>${lg?`<div class="pe-l">${lg}</div>`:''}</div><hr class="pe-ln">`;
+   if(n.body)e+=`<p class="pe-b">${esc(n.body).replace(/\n/g,'<br>')}</p>`;
+   const cellOf=(r,ri,i)=>{const v=String(r[2+i]||'').trim(),isMine=mg&&+g===i;let c=isMine?'mine':'',b='';
+    if(isMine&&v&&ri===nxi){const t0=String(r[1]||'')===today;c+=' nx'+(t0?' td0':'');b=`<span class="bd">${t0?'امتحانك اليوم':'امتحانك القادم'}</span>`}
+    return `<td class="${c.trim()}">${b}${v?esc(v).replace(/\n/g,'<br>'):(isMine?'—':'')}</td>`};
+   e+=`<table class="pe-t"><thead><tr><th>اليوم</th><th>التاريخ</th>${wide?gi.map(i=>`<th class="${mine(i)}">${esc(GN[i].startsWith('ال')?'الصف '+GN[i]:GN[i])}</th>`).join(''):'<th>المادة</th>'}</tr></thead><tbody>${rows.map((r,ri)=>{const d=String(r[1]||''),past=/^\d{4}-\d\d-\d\d$/.test(d)&&d<today;return `<tr${past?' class="pst"':''}><td class="d">${esc(r[0])}</td><td class="dt">${dsh(r[1])}</td>${wide?gi.map(i=>cellOf(r,ri,i)).join(''):`<td>${esc(r[2])}</td>`}</tr>`}).join('')}</tbody></table>`;
+   if(nxi>=0)e+=`<p class="pe-k"><i></i>المظلّل بالأصفر هو أقرب امتحان لابنك، والصفوف الباهتة امتحانات انتهت.</p>`;
+   e+=`<div class="pe-f">مدير المدرسة${hd.principal?`<span>${esc(hd.principal)}</span>`:''}</div>`;
+   if(n.exp)e+=`<small>ساري حتى ${dfmt(n.exp)}</small>`;
+   return e+'</section>'}
   let h=`<section class="pn ${n.kind}"><h4>${ic[0]} ${esc(n.title||ic[1])}${scope}</h4>`;
   if(n.body)h+=`<p>${esc(n.body).replace(/\n/g,'<br>')}</p>`;
   if(rows.length&&rows.some(r=>r.length>3)){
@@ -286,11 +318,12 @@ $('#certcss').textContent=PARCERT.css;
 let cur=null;
 const NK='par_notes_v1';
 let NOTES=(()=>{try{return JSON.parse(localStorage.getItem(NK)||'[]')}catch(e){return[]}})();
-function drawNotes(){$('#notes').innerHTML=cur?'':PARCERT.notes(NOTES);$('#vnotes').innerHTML=cur?PARCERT.notes(NOTES,cur.g,cur.sec):''}
+const HK='par_nhdr_v1';let NHDR=(()=>{try{return JSON.parse(localStorage.getItem(HK)||'null')}catch(e){return null}})();
+function drawNotes(){$('#notes').innerHTML=cur?'':PARCERT.notes(NOTES,undefined,undefined,undefined,NHDR);$('#vnotes').innerHTML=cur?PARCERT.notes(NOTES,cur.g,cur.sec,undefined,Object.assign({},NHDR||{},cur.hdr||{})):''}
 async function loadNotes(){
  try{const r=await fetch(SB_URL+'/rest/v1/rpc/parent_notices',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:'{}'});
   if(!r.ok)return;const j=await r.json();
-  if(j&&j.ok&&Array.isArray(j.list)){NOTES=j.list;try{localStorage.setItem(NK,JSON.stringify(NOTES))}catch(e){}}
+  if(j&&j.ok&&Array.isArray(j.list)){NOTES=j.list;if(j.hdr&&typeof j.hdr=='object')NHDR=j.hdr;try{localStorage.setItem(NK,JSON.stringify(NOTES));if(NHDR)localStorage.setItem(HK,JSON.stringify(NHDR))}catch(e){}}
   drawNotes()}catch(e){}}
 function say(el,t,c){el.textContent=t||'';el.className='msg'+(t?' on '+(c||'er'):'')}
 async function rpc(nm,code){
